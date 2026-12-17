@@ -1,0 +1,8 @@
+{
+  "key.category.freecamrec.main": "FreecamRec",
+  "key.freecamrec.toggle": "Toggle Freecam",
+  "key.freecamrec.record_video": "Start / Stop Video Recording",
+  "key.freecamrec.record_path": "Start / Stop Path Recording",
+  "key.freecamrec.play_path": "Play / Stop Camera Path",
+  "key.freecamrec.add_keyframe": "Add Path Keyframe"
+}
