@@ -16,6 +16,8 @@ public class FreecamController {
     private float prevYaw, prevPitch;
     private double speed = 0.6;
     private boolean showHudOverlay = true;
+    private int freecamRenderDistance = 32;
+    private Integer savedRenderDistance = null;
 
     private FreecamController() {}
 
@@ -47,11 +49,42 @@ public class FreecamController {
         this.z = this.prevZ = eyePos.z;
         this.yaw = this.prevYaw = player.getYaw();
         this.pitch = this.prevPitch = player.getPitch();
+
+        if (!this.active && client.options != null) {
+            this.savedRenderDistance = client.options.getViewDistance().getValue();
+            applyRenderDistance(client, this.freecamRenderDistance);
+        }
+
         this.active = true;
     }
 
     public void disable() {
+        if (this.active && this.savedRenderDistance != null) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            applyRenderDistance(client, this.savedRenderDistance);
+            this.savedRenderDistance = null;
+        }
         this.active = false;
+    }
+
+    public int getFreecamRenderDistance() {
+        return freecamRenderDistance;
+    }
+
+    public void setFreecamRenderDistance(int chunks) {
+        this.freecamRenderDistance = MathHelper.clamp(chunks, 2, 32);
+        if (this.active) {
+            applyRenderDistance(MinecraftClient.getInstance(), this.freecamRenderDistance);
+        }
+    }
+
+    private void applyRenderDistance(MinecraftClient client, int chunks) {
+        if (client == null || client.options == null) return;
+        client.options.getViewDistance().setValue(chunks);
+        client.options.sendClientSettings();
+        if (client.worldRenderer != null) {
+            client.worldRenderer.scheduleTerrainUpdate();
+        }
     }
 
     public void setPose(double x, double y, double z, float yaw, float pitch) {
